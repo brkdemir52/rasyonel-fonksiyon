@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rasyonel Fonksiyon</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1a1a2e;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif}
+#app{height:100%;display:flex;flex-direction:column;padding:6px;gap:4px;max-width:500px;margin:0 auto}
+
+/* TOPBAR */
+.topbar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;background:#7b2d8b;border-radius:12px;padding:8px 14px}
+.topbar-title{color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+.topbar-step{color:rgba(255,255,255,.8);font-size:13px;font-weight:600}
+
+/* PROGRESS */
+.prog{flex-shrink:0;height:5px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.pf{height:100%;background:-webkit-linear-gradient(left,#c084fc,#e879f9);background:linear-gradient(90deg,#c084fc,#e879f9);border-radius:99px;-webkit-transition:width .5s cubic-bezier(.4,0,.2,1);transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* STARS */
+.stars-bar{flex-shrink:0;display:flex;justify-content:center;gap:3px;padding:1px 0}
+.star{font-size:15px;transition:transform .3s,opacity .3s;opacity:.25}
+.star.lit{opacity:1;transform:scale(1.15)}
+
+/* GRAPH */
+.graph-wrap{flex-shrink:0}
+svg.gr{display:block;width:100%;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+/* PANEL */
+.panel{flex:1;background:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-height:0;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.pbody{flex:1;padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0;scrollbar-width:none}
+.pbody::-webkit-scrollbar{display:none}
+
+/* TYPOGRAPHY */
+.tag{font-size:11px;font-weight:700;color:#7b2d8b;letter-spacing:.07em;text-transform:uppercase}
+.ttl{font-size:17px;font-weight:800;color:#111;line-height:1.25}
+.info{font-size:13px;color:#444;line-height:1.6;white-space:pre-line}
+.obs{border-left:4px solid #7b2d8b;padding:8px 10px;font-size:13px;font-weight:600;color:#111;background:#fdf9ff;border-radius:0 9px 9px 0;line-height:1.35}
+.obs.g{border-color:#2a7a4f;background:#edf7f1;color:#1a4a2f}
+.obs.r{border-color:#c0392b;background:#fef0f0;color:#7b1f1f}
+.obs.o{border-color:#e67e22;background:#fef8ee;color:#7d3f00}
+
+/* CONTROLS */
+.ctrls{display:flex;align-items:center;gap:10px}
+.cname{font-size:17px;font-weight:800;color:#7b2d8b;min-width:30px}
+.ibtn{width:44px;height:44px;border-radius:11px;border:2px solid #ddd;background:#f5f5f5;font-size:22px;font-weight:700;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.ibtn:active{background:#ddd;transform:scale(.9)}
+.vbig{font-size:26px;font-weight:800;color:#7b2d8b;min-width:44px;text-align:center}
+.htxt{font-size:12px;color:#999;flex:1}
+
+/* NAV */
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px}
+.push{margin-top:auto}
+.ntxt{font-size:12px;color:#aaa}
+.nbtn{padding:11px 20px;border-radius:12px;font-size:15px;font-weight:700;background:#7b2d8b;border:none;color:#fff;cursor:pointer;transition:all .15s;min-height:44px}
+.nbtn:active{background:#5a1a6a;transform:scale(.97)}
+.nbtn:disabled{opacity:.3;cursor:default}
+.nbtn.sec{background:#f0f0f0;color:#333;font-size:14px;padding:12px 18px}
+.nbtn.grn{background:#2a7a4f}
+.nbtn.grn:active{background:#1a5a3a}
+
+/* QUESTIONS */
+.qt{font-size:14px;font-weight:700;color:#111;line-height:1.45}
+.eq-lbl{font-size:12px;color:#888;margin-bottom:4px;font-weight:500}
+.eq-box{background:#faf5ff;border-radius:10px;padding:10px 14px;font-size:16px;font-weight:700;color:#7b2d8b;margin-bottom:2px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.obtn{padding:11px 12px;border-radius:11px;border:2px solid #e0e0e0;background:#f9f9f9;font-size:14px;cursor:pointer;text-align:left;line-height:1.3;font-weight:600;transition:all .15s;min-height:44px}
+.obtn:active{background:#eee}
+.obtn.ok{background:#edf7f1;border-color:#2a7a4f;color:#1a4a2f;pointer-events:none}
+.obtn.no{background:#fef0f0;border-color:#c0392b;color:#7b1f1f;pointer-events:none}
+.obtn:disabled{pointer-events:none}
+
+/* FEEDBACK */
+.fb{border-radius:9px;padding:8px 12px;font-size:13px;line-height:1.4;display:none;font-weight:500}
+.fb.show{display:block}
+.fbok{background:#edf7f1;color:#1a4a2f;border:2px solid #2a7a4f}
+.fberr{background:#fff3e0;color:#7d3f00;border:2px solid #e67e22}
+
+/* RETRY BADGE */
+.retry-badge{display:inline-block;background:#e67e22;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
+
+/* DOTS */
+.ex-nav{display:flex;align-items:center;gap:8px;justify-content:center}
+.ex-dot{width:9px;height:9px;border-radius:50%;background:#ddd;cursor:pointer;transition:background .2s}
+.ex-dot.active{background:#7b2d8b}
+.ex-dot.done{background:#2a7a4f}
+
+/* DRAG & DROP */
+.scene{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;background:#f8f8f8;border-radius:10px;padding:10px;touch-action:none}
+.ep{font-size:17px;font-weight:700;color:#111;white-space:nowrap}
+.tok{display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;padding:7px 11px;border-radius:9px;cursor:pointer;white-space:nowrap;touch-action:none}
+.tok.red{background:#fde8e8;color:#c0392b;border:2px solid #e74c3c}
+.tok.blue{background:#f3e8ff;color:#6b21a8;border:2px solid #9333ea}
+.drop{display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:38px;border:2px dashed #bbb;border-radius:9px;font-size:12px;color:#888;padding:0 6px;transition:all .2s}
+.drop.hov{border-color:#7b2d8b;background:#f3e8ff;color:#7b2d8b}
+.drop.fil{border-style:solid;border-color:#2a7a4f;background:#edf7f1;color:#1a4a2f;font-size:19px;font-weight:700}
+.sqbtn{width:100%;padding:11px;border-radius:11px;font-size:14px;font-weight:700;background:#f3e8ff;color:#6b21a8;border:2px solid #9333ea;cursor:pointer;min-height:44px}
+.sqbtn:active{background:#9333ea;color:#fff}
+.sqbtn.done{background:#edf7f1;color:#1a4a2f;border-color:#2a7a4f;pointer-events:none}
+.pmrow{display:flex;gap:9px}
+.pmbtn{flex:1;padding:11px 6px;border-radius:11px;font-size:13px;font-weight:700;border:2px solid #ddd;background:#f5f5f5;cursor:pointer;text-align:center;line-height:1.3;min-height:44px}
+.pmbtn:active{background:#eee}
+.pmbtn.sel{border-color:#2a7a4f;background:#edf7f1;color:#1a4a2f;pointer-events:none}
+.pmbtn.no{border-color:#c0392b;background:#fde8e8;color:#7b1f1f}
+.numrow{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.logbox{background:#f5f5f5;border-radius:12px;padding:12px 14px}
+.logt{font-size:10px;font-weight:700;color:#888;letter-spacing:.07em;margin-bottom:5px;text-transform:uppercase}
+.logl{font-size:12px;color:#111;line-height:1.75;font-family:monospace}
+.logl .lc{font-size:11px;color:#2a7a4f;font-family:-apple-system,sans-serif;margin-left:5px}
+.res{background:#edf7f1;border:2px solid #2a7a4f;border-radius:10px;padding:10px;text-align:center}
+.resb{font-size:18px;font-weight:800;color:#1a4a2f;margin-bottom:2px}
+.ress{font-size:14px;color:#2a7a4f}
+
+/* INTRO SCREEN */
+.intro-card{background:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.intro-big{font-size:42px;text-align:center;margin-bottom:4px}
+.intro-title{font-size:22px;font-weight:800;color:#111;text-align:center}
+.intro-sub{font-size:14px;color:#555;text-align:center;line-height:1.6}
+.intro-steps{display:flex;flex-direction:column;gap:8px}
+.intro-step{display:flex;align-items:flex-start;gap:10px;background:#fdf9ff;border-radius:10px;padding:11px 13px}
+.intro-num{width:28px;height:28px;border-radius:50%;background:#7b2d8b;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.intro-text{font-size:14px;color:#333;line-height:1.5;font-weight:500}
+.intro-warn{background:#fff3e0;border:2px solid #e67e22;border-radius:10px;padding:11px 13px;font-size:13px;color:#7d3f00;font-weight:600;text-align:center}
+
+/* MASTERY INDICATOR */
+.mastery-row{display:flex;align-items:center;gap:8px;justify-content:center}
+.mastery-pip{width:10px;height:10px;border-radius:50%;background:#ddd;transition:all .3s}
+.mastery-pip.done{background:#2a7a4f}
+.mastery-pip.cur{background:#7b2d8b;box-shadow:0 0 0 3px rgba(24,95,165,.25)}
+.mastery-label{font-size:11px;color:#999;font-weight:600}
+
+/* CONGRATS OVERLAY */
+.confetti-msg{text-align:center;padding:8px 0}
+.confetti-emoji{font-size:40px;margin-bottom:6px}
+.confetti-title{font-size:20px;font-weight:800;color:#1a4a2f}
+.confetti-sub{font-size:13px;color:#2a7a4f;margin-top:4px}
+
+/* FINISH SCREEN */
+.finish-wrap{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.finish-icon{font-size:56px}
+.finish-title{font-size:24px;font-weight:800;color:#111}
+.finish-score{font-size:40px;font-weight:800;color:#7b2d8b}
+.finish-sub{font-size:14px;color:#555;line-height:1.6}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.sum-card{background:#fdf9ff;border-radius:10px;padding:10px;text-align:center}
+.sum-val{font-size:22px;font-weight:800;color:#7b2d8b}
+.sum-lbl{font-size:11px;color:#888;font-weight:600;margin-top:2px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title">⅟ Rasyonel Fonksiyon</div>
+    <div class="topbar-step" id="stepinfo"></div>
+  </div>
+  <div class="prog"><div class="pf" id="pf" style="width:0%"></div></div>
+  <div class="stars-bar" id="starsbar"></div>
+  <div class="graph-wrap">
+    <svg class="gr" id="svg" viewBox="0 0 360 140" xmlns="http://www.w3.org/2000/svg" style="height:120px"></svg>
+  </div>
+  <div class="panel"><div class="pbody" id="pbody"></div></div>
+</div>
+
+<script>
+// ── SES SİSTEMİ ──────────────────────────────────────────────────────────────
+let ac=null;
+function getAC(){
+  if(ac)return ac;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC)ac=new AC();
+  }catch(e){}
+  return ac;
+}
+function beep(freq,dur,type,vol,delay){
+  type=type||'sine';vol=vol||0.3;delay=delay||0;
+  try{
+    const c=getAC();if(!c)return;
+    if(c.state==='suspended')c.resume();
+    const o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);
+    o.type=type;o.frequency.value=freq;
+    const t=c.currentTime+delay;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.start(t);o.stop(t+dur+0.05);
+  }catch(e){}
+}
+function sndCorrect(){beep(523,.12,'sine',.25);beep(659,.12,'sine',.25,.13);beep(784,.2,'sine',.25,.26);}
+function sndWrong(){beep(220,.15,'sawtooth',.2);beep(185,.25,'sawtooth',.18,.14);}
+function sndComplete(){
+  [523,659,784,1047].forEach((f,i)=>beep(f,.18,'sine',.22,i*.12));
+  setTimeout(()=>[784,1047,1319].forEach((f,i)=>beep(f,.22,'sine',.2,i*.1)),700);
+}
+function sndTap(){beep(880,.06,'sine',.12);}
+function sndDrop(){beep(440,.1,'sine',.18);beep(550,.12,'sine',.15,.08);}
+
+// ── GRAFİK ───────────────────────────────────────────────────────────────────
+const SVG_W=360,SVG_H=120;
+const X0=-7,X1=7,Y0=-6,Y1=6;
+function cx(x){return(x-X0)/(X1-X0)*SVG_W;}
+function cy(y){return SVG_H-(y-Y0)/(Y1-Y0)*SVG_H;}
+function evalF(x,a,r,k){var d=x+r;return Math.abs(d)<0.01?NaN:a/d+k;}
+let PA={a:1,r:0,k:0},gHL='',gZeros=[],gShowZ=false;
+
+function drawSVG(){
+  const sv=document.getElementById('svg');if(!sv)return;
+  const a=PA.a,r=PA.r,k=PA.k;let h='';
+  for(let x=X0;x<=X1;x++)h+=`<line x1="${cx(x)}" y1="0" x2="${cx(x)}" y2="${SVG_H}" stroke="rgba(150,160,180,.12)" stroke-width=".5"/>`;
+  for(let y=Y0;y<=Y1;y++)h+=`<line x1="0" y1="${cy(y)}" x2="${SVG_W}" y2="${cy(y)}" stroke="rgba(150,160,180,.12)" stroke-width=".5"/>`;
+  if(gHL==='goruntu'){if(a>0)h+=`<rect x="0" y="0" width="${SVG_W}" height="${Math.max(0,cy(k))}" fill="rgba(24,95,165,.08)"/>`;else h+=`<rect x="0" y="${cy(k)}" width="${SVG_W}" height="${Math.max(0,SVG_H-cy(k))}" fill="rgba(24,95,165,.08)"/>`;}
+  if(gHL==='sifir'){h+=`<line x1="0" y1="${cy(0)}" x2="${SVG_W}" y2="${cy(0)}" stroke="rgba(180,60,20,.5)" stroke-width="2"/>`;h+=`<text x="4" y="${cy(0)-4}" font-size="9" font-weight="bold" fill="rgba(180,60,20,.75)">y=0 ← sıfırlar</text>`;}
+  if(gHL==='orten'){const yOk=a<0?Math.round(k)-1:Math.round(k)+1,yNo=a<0?Math.round(k)+3:Math.round(k)-3;if(yOk>Y0&&yOk<Y1){h+=`<line x1="0" y1="${cy(yOk)}" x2="${SVG_W}" y2="${cy(yOk)}" stroke="rgba(40,130,40,.6)" stroke-width="1.5" stroke-dasharray="5,4"/>`;h+=`<text x="4" y="${cy(yOk)-3}" font-size="9" font-weight="bold" fill="rgba(40,130,40,.8)">y=${yOk} ✓</text>`;}if(yNo>Y0&&yNo<Y1){h+=`<line x1="0" y1="${cy(yNo)}" x2="${SVG_W}" y2="${cy(yNo)}" stroke="rgba(200,50,20,.6)" stroke-width="1.5" stroke-dasharray="5,4"/>`;h+=`<text x="4" y="${cy(yNo)-3}" font-size="9" font-weight="bold" fill="rgba(200,50,20,.8)">y=${yNo} ✗</text>`;}}
+  if(gHL==='artan'){
+    const tx=Math.round(-r);
+    const solRenk=a>0?'rgba(192,57,43,.18)':'rgba(42,122,79,.18)';
+    const sagRenk=a>0?'rgba(42,122,79,.18)':'rgba(192,57,43,.18)';
+    const solEtiket=a>0?'↘ AZALIR':'↗ ARTAR';
+    const sagEtiket=a>0?'↗ ARTAR':'↘ AZALIR';
+    const solRenkTxt=a>0?'#c0392b':'#2a7a4f';
+    const sagRenkTxt=a>0?'#2a7a4f':'#c0392b';
+    if(cx(tx)>0)h+=`<rect x="0" y="0" width="${cx(tx)}" height="${SVG_H}" fill="${solRenk}"/>`;
+    if(cx(tx)<SVG_W)h+=`<rect x="${cx(tx)}" y="0" width="${SVG_W-cx(tx)}" height="${SVG_H}" fill="${sagRenk}"/>`;
+    h+=`<line x1="${cx(tx)}" y1="0" x2="${cx(tx)}" y2="${SVG_H}" stroke="rgba(100,100,100,.4)" stroke-width="1.5" stroke-dasharray="6,3"/>`;
+    const solMid=cx(tx)/2;
+    if(solMid>20)h+=`<text x="${solMid}" y="14" font-size="10" font-weight="bold" fill="${solRenkTxt}" text-anchor="middle">${solEtiket}</text>`;
+    const sagMid=(cx(tx)+SVG_W)/2;
+    if(sagMid<SVG_W-20)h+=`<text x="${sagMid}" y="14" font-size="10" font-weight="bold" fill="${sagRenkTxt}" text-anchor="middle">${sagEtiket}</text>`;
+  }
+  if(gHL==='birebir'){const tx=Math.round(-r),x1=tx+2,x2=tx-2,y1=evalF(x1,a,r,k),y2=evalF(x2,a,r,k);if(y1>Y0&&y1<Y1){h+=`<line x1="${cx(x1)}" y1="0" x2="${cx(x1)}" y2="${SVG_H}" stroke="rgba(180,80,20,.35)" stroke-width="1.5" stroke-dasharray="5,4"/>`;h+=`<line x1="${cx(x2)}" y1="0" x2="${cx(x2)}" y2="${SVG_H}" stroke="rgba(180,80,20,.35)" stroke-width="1.5" stroke-dasharray="5,4"/>`;h+=`<line x1="${cx(x1)}" y1="${cy(y1)}" x2="${cx(x2)}" y2="${cy(y1)}" stroke="rgba(180,80,20,.25)" stroke-width="1.5" stroke-dasharray="4,4"/>`;h+=`<circle cx="${cx(x1)}" cy="${cy(y1)}" r="5" fill="#e74c3c"/>`;h+=`<circle cx="${cx(x2)}" cy="${cy(y2)}" r="5" fill="#e74c3c"/>`;h+=`<text x="${cx(x1)}" y="${cy(y1)-7}" font-size="9" font-weight="bold" fill="#e74c3c" text-anchor="middle">f(${x1})=${Math.round(y1)}</text>`;h+=`<text x="${cx(x2)}" y="${cy(y2)-7}" font-size="9" font-weight="bold" fill="#e74c3c" text-anchor="middle">f(${x2})=${Math.round(y2)}</text>`;}}
+  h+=`<line x1="${cx(0)}" y1="0" x2="${cx(0)}" y2="${SVG_H}" stroke="rgba(100,120,160,.5)" stroke-width="1.2"/>`;
+  h+=`<line x1="0" y1="${cy(0)}" x2="${SVG_W}" y2="${cy(0)}" stroke="rgba(100,120,160,.5)" stroke-width="1.2"/>`;
+  for(let x=X0+1;x<X1;x+=2)if(x)h+=`<text x="${cx(x)}" y="${cy(0)+10}" font-size="8" fill="rgba(100,120,160,.6)" text-anchor="middle">${x}</text>`;
+  for(let y=Y0+2;y<Y1;y+=4)if(y)h+=`<text x="${cx(0)-3}" y="${cy(y)+3}" font-size="8" fill="rgba(100,120,160,.6)" text-anchor="end">${y}</text>`;
+  let pts=[];
+  // Dikey asimptot x=−r
+  var asx=cx(-Math.round(r));
+  h+='<line x1="'+asx+'" y1="0" x2="'+asx+'" y2="'+SVG_H+'" stroke="rgba(123,45,139,.4)" stroke-width="1.5" stroke-dasharray="6,4"/>';
+  // Yatay asimptot y=k
+  var asy=cy(Math.round(k));if(asy>0&&asy<SVG_H)h+='<line x1="0" y1="'+asy+'" x2="'+SVG_W+'" y2="'+asy+'" stroke="rgba(123,45,139,.25)" stroke-width="1.2" stroke-dasharray="5,4"/>';
+  // Asimptot etiketleri
+  h+='<text x="'+(asx+3)+'" y="10" font-size="9" font-weight="bold" fill="rgba(123,45,139,.7)">x='+(Math.round(-r))+'</text>';
+  if(asy>8&&asy<SVG_H-4)h+='<text x="3" y="'+(asy-3)+'" font-size="9" font-weight="bold" fill="rgba(123,45,139,.6)">y='+(Math.round(k))+'</text>';
+  // İki kol: sol (x<-r) ve sağ (x>-r)
+  var lcol=[],rcol=[];
+  for(var ii=0;ii<=600;ii++){
+    var xi=X0+ii/600*(X1-X0),yi=evalF(xi,a,r,k);
+    var isLeft=xi<-r;
+    if(!isNaN(yi)&&yi>=Y0-0.3&&yi<=Y1+0.3){(isLeft?lcol:rcol).push(cx(xi).toFixed(1)+','+cy(yi).toFixed(1));}
+    else{if(isLeft&&lcol.length>2){h+='<polyline points="'+lcol.join(' ')+'" fill="none" stroke="#7b2d8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';lcol=[];}
+         if(!isLeft&&rcol.length>2){h+='<polyline points="'+rcol.join(' ')+'" fill="none" stroke="#7b2d8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';rcol=[];}}
+  }
+  if(lcol.length>2)h+='<polyline points="'+lcol.join(' ')+'" fill="none" stroke="#7b2d8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  if(rcol.length>2)h+='<polyline points="'+rcol.join(' ')+'" fill="none" stroke="#7b2d8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  const tx=Math.round(-r),ty=Math.round(k);
+  // rasyonel: tepe noktası yok
+  const ax=a>0?X1-.8:X0+.8,ay=evalF(ax,a,r,k);
+  if(ay>Y0&&ay<Y1)h+=`<text x="${a>0?SVG_W-4:4}" y="${cy(ay)+(a>0?-4:11)}" font-size="12" font-weight="bold" fill="${a>0?'#7b2d8b':'#c0392b'}" text-anchor="${a>0?'end':'start'}">a=${Math.round(a)}</text>`;
+  // r/k okları rasyonelde kullanılmıyor — asimptotlar zaten çizildi
+  if(gShowZ&&gZeros.length)gZeros.forEach((zx,i)=>{if(zx<X0||zx>X1)return;h+=`<circle cx="${cx(zx)}" cy="${cy(0)}" r="6" fill="#1b4332" stroke="white" stroke-width="2"/>`;h+=`<text x="${cx(zx)}" y="${cy(0)+(i===0?14:-7)}" font-size="10" font-weight="bold" fill="#1b4332" text-anchor="middle">x=${zx}</text>`;h+=`<line x1="${cx(zx)}" y1="${cy(0)}" x2="${cx(zx)}" y2="${cy(evalF(zx,a,r,k))}" stroke="rgba(40,120,40,.3)" stroke-width="1.5" stroke-dasharray="4,4"/>`;});
+  const av=Math.round(a),rv=Math.round(r),kv=Math.round(k);
+  const rS=rv===0?'':(rv>0?'+'+rv:''+rv),kS=kv===0?'':(kv>0?'+'+kv:''+kv),aS=av===1?'':(av===-1?'−':''+av);
+  const fStr='f(x)='+aS+'(x'+rS+')²'+kS;
+  h+=`<rect x="${SVG_W-fStr.length*6.5-6}" y="${SVG_H-15}" width="${fStr.length*6.5+8}" height="13" fill="rgba(255,255,255,.92)" rx="3"/>`;
+  h+=`<text x="${SVG_W-4}" y="${SVG_H-5}" font-size="10" font-weight="bold" fill="#7b2d8b" text-anchor="end">${fStr}</text>`;
+  sv.innerHTML=h;
+}
+
+// ── ANİMASYON ────────────────────────────────────────────────────────────────
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+let animId=null;
+function easeOut(t){return 1-(1-t)*(1-t)*(1-t);}
+function animTo(target,cb){
+  if(animId)cancelAnimationFrame(animId);
+  const from={...PA};let t=0;
+  (function run(){t=Math.min(1,t+0.09);const e=easeOut(t);PA.a=from.a+(target.a-from.a)*e;PA.r=from.r+(target.r-from.r)*e;PA.k=from.k+(target.k-from.k)*e;drawSVG();if(t<1)animId=requestAnimationFrame(run);else{PA={a:Math.round(target.a),r:Math.round(target.r),k:Math.round(target.k)};drawSVG();if(cb)cb();}})();
+}
+
+// ── SÜRÜKLE-BIRAK ─────────────────────────────────────────────────────────────
+let dragEl=null,dOX=0,dOY=0;
+function makeDrag(el,cb){
+  el.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];sd(t.clientX,t.clientY,el,cb);},{passive:false});
+  el.addEventListener('mousedown',e=>sd(e.clientX,e.clientY,el,cb));
+}
+function sd(x,y,el,cb){dragEl=el;el._cb=cb;const r=el.getBoundingClientRect();dOX=x-r.left;dOY=y-r.top;el._op=el.parentNode;el._on=el.nextSibling;el._os=el.style.cssText||'';document.body.appendChild(el);el.style.cssText='position:fixed;z-index:9999;pointer-events:none;touch-action:none;';md(x,y);}
+function md(x,y){if(!dragEl)return;dragEl.style.left=(x-dOX)+'px';dragEl.style.top=(y-dOY)+'px';document.querySelectorAll('.drop:not(.fil)').forEach(d=>{const r=d.getBoundingClientRect();d.className='drop'+(x>r.left-15&&x<r.right+15&&y>r.top-15&&y<r.bottom+15?' hov':'');});}
+function ed(x,y){if(!dragEl)return;const el=dragEl,cb=el._cb;dragEl=null;el.style.cssText=el._os;let ok=false;document.querySelectorAll('.drop.hov:not(.fil)').forEach(d=>{ok=true;d.className='drop';if(cb)cb(el,d);});if(!ok){el.style.cssText=el._os;if(el._on)el._op.insertBefore(el,el._on);else el._op.appendChild(el);}}
+document.addEventListener('mousemove',e=>{if(dragEl)md(e.clientX,e.clientY);});
+document.addEventListener('touchmove',e=>{if(dragEl){e.preventDefault();md(e.touches[0].clientX,e.touches[0].clientY);}},{passive:false});
+document.addEventListener('mouseup',e=>ed(e.clientX,e.clientY));
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0];ed(t.clientX,t.clientY);});
+
+// ── YILDIZ / PUAN ─────────────────────────────────────────────────────────────
+let totalStars=0,earnedStars=0;
+function setupStars(n){
+  totalStars=n;earnedStars=0;
+  const bar=document.getElementById('starsbar');
+  bar.innerHTML=Array.from({length:n},(_,i)=>`<span class="star" id="star${i}">⭐</span>`).join('');
+}
+function addStar(){
+  earnedStars=Math.min(earnedStars+1,totalStars);
+  const el=document.getElementById('star'+(earnedStars-1));
+  if(el){el.classList.add('lit');el.style.transform='scale(1.4)';setTimeout(()=>el.style.transform='scale(1.15)',300);}
+}
+
+// ── DERS VERİSİ ───────────────────────────────────────────────────────────────
+const LS=[
+  // ── GİRİŞ ────────────────────────────────────────────────────────────────
+  {tp:'intro', tag:'Başlangıç', qs:[
+    {q:'f(x) = 1/x fonksiyonu x=0\'da tanımlı mıdır?',
+     hint:'0\'a bölme matematiksel olarak tanımsız.',
+     opts:[
+       {t:'Hayır — 0\'a bölme tanımsız',ok:1,x:'✅ 1/0 tanımsız! Rasyonel fonksiyonlar paydayı sıfır yapan x\'lerde tanımsız.'},
+       {t:'Evet — f(0)=0 olur',ok:0,x:'❌ 1/0 tanımsız, 0 değil. x=0 tanım kümesinin dışında.'},
+       {t:'Evet — f(0)=∞ olur',ok:0,x:'❌ Sonsuz gerçek sayı değildir. x=0 tanımsız.'},
+     ]},
+    {q:'1/x ifadesinde x büyüdükçe (x→+∞) değer ne olur?',
+     hint:'x=10 → 1/10, x=100 → 1/100, x=1000 → ?',
+     opts:[
+       {t:'Sıfıra yaklaşır (ama hiç 0 olmaz)',ok:1,x:'✅ x büyüdükçe 1/x→0. Grafik x eksenine yaklaşır ama değmez.'},
+       {t:'Sonsuza gider',ok:0,x:'❌ Tam tersi! x büyüdükçe 1/x küçülür, sıfıra yaklaşır.'},
+       {t:'Sabit kalır',ok:0,x:'❌ 1/10=0.1, 1/100=0.01 — her adım daha da küçülüyor.'},
+     ]},
+    {q:'Asimptot nedir?',
+     hint:'Grafiğin "sonsuzda yaklaştığı" çizgi.',
+     opts:[
+       {t:'Grafiğin sonsuza giderken yaklaştığı ama değmediği doğru',ok:1,x:'✅ Asimptot: grafik bu doğruya yaklaşır ama asla değmez.'},
+       {t:'Grafiğin kestiği doğru',ok:0,x:'❌ Grafik asimptota değmez. Kesmek farklı şey.'},
+       {t:'Fonksiyonun sıfırı',ok:0,x:'❌ Sıfır, f(x)=0 yapan x\'tir. Asimptot grafiğin yaklaştığı doğrudur.'},
+     ]},
+  ]},
+
+  // ── 1/7: a parametresi ───────────────────────────────────────────────────
+  {tp:'l', tag:'1/7 — a parametresi', ttl:'a nedir? (Yön ve büyüklük)',
+   info:'g(x) = a/(x+r) + k\n\na > 0 → 1. ve 3. bölgelerde (klasik hiperbol)\na < 0 → 2. ve 4. bölgelerde (yansıma)\n|a| büyüdükçe kollar x/y eksenlerinden uzaklaşır.',
+   pm:'a', ip:{a:1,r:0,k:0}, st:[-2,-1,1,2], hl:'',
+   obs:function(a){
+     if(a>0)return{t:'a='+a+' → 1. ve 3. bölge (standart hiperbol)',c:'g'};
+     return{t:'a='+a+' → 2. ve 4. bölge (yansıma)',c:'r'};
+   },
+   qs:[
+     {q:'g(x) = −3/(x) fonksiyonu x>0 bölgesinde nasıl değerler alır?',
+      hint:'a=−3<0 → 2. ve 4. bölge. x>0 hangi bölge?',
+      opts:[
+        {t:'Negatif değerler (4. bölge)',ok:1,x:'✅ a<0, x>0 → g(x)=−3/x<0 → negatif, 4. bölge.'},
+        {t:'Pozitif değerler (1. bölge)',ok:0,x:'❌ a<0, x>0 → −3/x<0. 1. bölge için a>0 olmalı.'},
+        {t:'Sıfır',ok:0,x:'❌ 1/x hiçbir x için 0 olmaz.'},
+      ]},
+     {q:'g(x) = 2/x ile h(x) = 5/x karşılaştırılırsa hangi fonksiyonun kolları eksenlere daha uzak?',
+      hint:'|a| büyüdükçe grafik eksenlerden uzaklaşır.',
+      opts:[
+        {t:'h(x) = 5/x — |a|=5 daha büyük',ok:1,x:'✅ |a| büyüdükçe kollar eksenlerden uzaklaşır. 5>2 → h daha uzak.'},
+        {t:'g(x) = 2/x — küçük a daha uzak',ok:0,x:'❌ Tam tersi. |a| büyüdükçe uzaklaşır.'},
+      ]},
+     {q:'a = 1 ve a = −1 olan hiperboller arasındaki ilişki nedir?',
+      hint:'−1/x = −(1/x). Ne değişiyor?',
+      opts:[
+        {t:'Birbirinin x eksenine göre yansıması',ok:1,x:'✅ a=−1 → tüm y değerleri eksi olur → x eksenine yansıma.'},
+        {t:'Birbirinin y eksenine göre yansıması',ok:0,x:'❌ y eksenine yansıma x→−x ile olur. a işareti y\'yi değiştirir.'},
+        {t:'Birbirinin orijine göre simetrisi',ok:0,x:'❌ Orijine simetri hem x hem y eksenine yansıma ister.'},
+      ]},
+     {q:'g(x) = a/x fonksiyonunda a>0 ise görüntü kümesi nedir?',
+      hint:'a>0: x>0 için g>0, x<0 için g<0. 0 değeri alınır mı?',
+      opts:[
+        {t:'R − {0} — sıfır hariç tüm gerçek sayılar',ok:1,x:'✅ a>0 olsa da a<0 olsa da g(x)=a/x hiçbir zaman 0 almaz → görüntü R−{0}.'},
+        {t:'(0, +∞)',ok:0,x:'❌ a>0 ise x<0 için g(x)<0 da alır. Görüntü R−{0}.'},
+        {t:'R — tüm gerçek sayılar',ok:0,x:'❌ g(x)=0 hiçbir zaman olmaz → 0 görüntüde yok → R−{0}.'},
+      ]},
+   ]},
+
+  // ── 2/7: r parametresi ───────────────────────────────────────────────────
+  {tp:'l', tag:'2/7 — r parametresi', ttl:'r nedir? (Dikey asimptot)',
+   info:'',
+   infoHTML:`
+     <div style="background:#faf5ff;border-radius:10px;padding:10px 12px;margin-bottom:4px">
+       <div style="font-size:13px;color:#888;margin-bottom:5px;font-weight:600">FORMÜL</div>
+       <div style="font-size:16px;font-weight:700;color:#111;line-height:2;text-align:center">
+         g(x) = a / (x <span style="background:#e67e22;color:#fff;border-radius:6px;padding:2px 7px">+r</span>) + k
+       </div>
+       <div style="text-align:center;border-top:2px solid #e67e22;margin-top:6px;padding-top:5px;color:#e67e22;font-size:12px;font-weight:700">
+         Dikey asimptot: x = −r &nbsp;|&nbsp; Tanım kümesi: R − {−r}
+       </div>
+     </div>
+     <div style="font-size:13px;color:#444;line-height:1.9">
+       <span style="color:#c0392b;font-weight:700">r=+3</span> → asimptot x=−3, tanım R−{−3}<br>
+       <span style="color:#7b2d8b;font-weight:700">r=−2</span> → asimptot x=+2, tanım R−{+2}<br>
+       <span style="color:#888;font-size:12px">⚠ Karesel gibi: işaret yine TERSTIR!</span>
+     </div>`,
+   pm:'r', ip:{a:1,r:0,k:0}, st:[-3,-2,-1,0,1,2,3], hl:'',
+   obs:function(a,r){
+     var t=-Math.round(r);
+     if(r===0)return{t:'r=0 → asimptot x=0, tanım R−{0}',c:''};
+     return{t:'r='+Math.round(r)+' → DİKEY asimptot x='+t+', tanım R−{'+t+'}',c:'r'};
+   },
+   qs:[
+     {q:'g(x) = 1/(x−3) fonksiyonunun dikey asimptotu nedir?',
+      hint:'x−3=0 → x=3. Tanım kümesi?',
+      opts:[
+        {t:'x = 3',ok:1,x:'✅ x−3=0 → x=3 tanımsız → dikey asimptot x=3. r=−3 → asimptot x=−r=3.'},
+        {t:'x = −3',ok:0,x:'❌ r=−3 → asimptot x=−r=+3. İşaret terstir!'},
+        {t:'x = 0',ok:0,x:'❌ x=0 bu fonksiyon için tanımlı (1/(0−3)=−1/3). Asimptot x=3.'},
+      ]},
+     {q:'g(x) = 2/(x+5) fonksiyonunun tanım kümesi nedir?',
+      hint:'x+5=0 → x=? Bu nokta tanımsız.',
+      opts:[
+        {t:'R − {−5}',ok:1,x:'✅ x+5=0 → x=−5 tanımsız → tanım R−{−5}.'},
+        {t:'R − {5}',ok:0,x:'❌ x+5=0 → x=−5. r=+5 → asimptot x=−r=−5.'},
+        {t:'R − {0}',ok:0,x:'❌ x=0 bu fonksiyon için tanımlı. x=−5 tanımsız.'},
+      ]},
+     {q:'Dikey asimptotu x=4 olan g(x) = a/(x+r) fonksiyonunda r kaçtır?',
+      hint:'Asimptot x=−r=4 → r=?',
+      opts:[
+        {t:'r = −4',ok:1,x:'✅ x=−r=4 → r=−4. Formüle koy: a/(x−4) → x=4\'te tanımsız ✓'},
+        {t:'r = +4',ok:0,x:'❌ r=+4 olsaydı asimptot x=−4\'te olurdu. r=−4.'},
+        {t:'r = 0',ok:0,x:'❌ r=0 → asimptot x=0. Asimptot x=4 → r=−4.'},
+      ]},
+     {q:'g(x) = 3/(x+2) − 1 fonksiyonunun tanım ve görüntü kümesi nedir?',
+      hint:'Dikey asimptot: x=−r=−2. Yatay asimptot: y=k=−1.',
+      opts:[
+        {t:'Tanım: R−{−2}, Görüntü: R−{−1}',ok:1,x:'✅ x=−2 tanımsız→tanım R−{−2}. y=−1 asimptot→görüntü R−{−1}.'},
+        {t:'Tanım: R−{2}, Görüntü: R−{1}',ok:0,x:'❌ r=+2→asimptot x=−2; k=−1→y=−1. Tanım R−{−2}, görüntü R−{−1}.'},
+        {t:'Tanım: R−{−2}, Görüntü: R',ok:0,x:'❌ Görüntü de R değil! y=k=−1 hiç alınmaz → görüntü R−{−1}.'},
+      ]},
+   ]},
+
+  // ── 3/7: k parametresi ───────────────────────────────────────────────────
+  {tp:'l', tag:'3/7 — k parametresi', ttl:'k nedir? (Yatay asimptot)',
+   info:'',
+   infoHTML:`
+     <div style="background:#faf5ff;border-radius:10px;padding:10px 12px;margin-bottom:4px">
+       <div style="font-size:13px;color:#888;margin-bottom:5px;font-weight:600">FORMÜL</div>
+       <div style="font-size:16px;font-weight:700;color:#111;line-height:2;text-align:center">
+         g(x) = a/(x+r) <span style="background:#2a7a4f;color:#fff;border-radius:6px;padding:2px 7px">+k</span>
+       </div>
+       <div style="text-align:center;border-top:2px solid #2a7a4f;margin-top:6px;padding-top:5px;color:#2a7a4f;font-size:12px;font-weight:700">
+         YATAY asimptot: y = k &nbsp;|&nbsp; Görüntü kümesi: R − {k}
+       </div>
+     </div>
+     <div style="font-size:13px;color:#444;line-height:1.9">
+       <span style="color:#2a7a4f;font-weight:700">k=+3</span> → grafik 3 birim YUKARI, asimptot y=3<br>
+       <span style="color:#c0392b;font-weight:700">k=−2</span> → grafik 2 birim AŞAĞI, asimptot y=−2<br>
+       <span style="color:#888;font-size:12px">g(x) hiçbir zaman y=k değerini ALAMAZ!</span>
+     </div>`,
+   pm:'k', ip:{a:1,r:0,k:0}, st:[-3,-2,-1,0,1,2,3], hl:'',
+   obs:function(a,r,k){
+     var kv=Math.round(k),rv=Math.round(r);
+     return{t:'YATAY asimptot y='+kv+' → görüntü R−{'+kv+'}',c:kv>=0?'g':'r'};
+   },
+   qs:[
+     {q:'g(x) = 1/x + 4 fonksiyonunun yatay asimptotu nedir?',
+      hint:'k=4 → y=? hiç alınamaz.',
+      opts:[
+        {t:'y = 4',ok:1,x:'✅ k=4 → yatay asimptot y=4. g(x) hiçbir zaman 4 almaz.'},
+        {t:'y = 0',ok:0,x:'❌ y=0 referans fonksiyonun asimptotu. k=4 eklendi → y=4.'},
+        {t:'y = 1',ok:0,x:'❌ 1 pay değeri. Yatay asimptot k=4.'},
+      ]},
+     {q:'g(x) = 2/(x−1) − 3 fonksiyonunun görüntü kümesi nedir?',
+      hint:'k=−3 → y=−3 hiç alınamaz.',
+      opts:[
+        {t:'R − {−3}',ok:1,x:'✅ Yatay asimptot y=k=−3 → görüntü R−{−3}.'},
+        {t:'R − {1}',ok:0,x:'❌ 1 tanım kümesinden çıkan değer (dikey asimptot). Görüntü R−{−3}.'},
+        {t:'R',ok:0,x:'❌ y=−3 hiç alınamaz → görüntü R−{−3}.'},
+      ]},
+     {q:'g(x) = 5/(x+2) fonksiyonunun görüntü kümesi nedir?',
+      hint:'k=0 → y=0 hiç alınamaz.',
+      opts:[
+        {t:'R − {0}',ok:1,x:'✅ k=0 → yatay asimptot y=0 → görüntü R−{0}. 5/x hiçbir zaman 0 olamaz.'},
+        {t:'R − {−2}',ok:0,x:'❌ −2 tanım kümesinden dışlanan (dikey asimptot). Görüntü R−{0}.'},
+        {t:'(0, +∞)',ok:0,x:'❌ a=5>0 için x>−2\'de g>0, x<−2\'de g<0 da alır. Görüntü R−{0}.'},
+      ]},
+     {q:'Tanım: R−{2}, Görüntü: R−{−1} olan fonksiyon hangisidir?',
+      hint:'Dikey asimptot x=2→r=−2. Yatay asimptot y=−1→k=−1.',
+      opts:[
+        {t:'g(x) = a/(x−2) − 1',ok:1,x:'✅ r=−2→asimptot x=2; k=−1→asimptot y=−1. Tanım R−{2}, görüntü R−{−1} ✓'},
+        {t:'g(x) = a/(x+2) + 1',ok:0,x:'❌ r=+2→asimptot x=−2; k=+1→asimptot y=+1. Yanlış.'},
+        {t:'g(x) = a/(x−1) − 2',ok:0,x:'❌ r=−1→asimptot x=1; k=−2→asimptot y=−2. Yanlış.'},
+      ]},
+   ]},
+
+  // ── 4/7: tanım & görüntü kümesi ──────────────────────────────────────────
+  {tp:'l', tag:'4/7 — tanım & görüntü', ttl:'Tanım ve görüntü kümesi',
+   info:'g(x) = a/(x+r) + k için:\n\nTanım kümesi: R − {−r}\n(x=−r\'de payda sıfır → tanımsız)\n\nGörüntü kümesi: R − {k}\n(y=k asimptot → hiç alınmaz)\n\nKısaca: İKİ DEĞER ÇIKAR — biri x\'ten, biri y\'den!',
+   pm:'r', ip:{a:1,r:0,k:2}, st:[-3,-2,-1,0,1,2,3], hl:'',
+   obs:function(a,r,k){
+     var rv=Math.round(r),kv=Math.round(k),tx=-rv;
+     return{t:'Tanım: R−{'+tx+'}   Görüntü: R−{'+kv+'}',c:'g'};
+   },
+   qs:[
+     {q:'g(x) = 4/(x+3) − 2 için tanım ve görüntü kümesi?',
+      hint:'r=+3→tanım. k=−2→görüntü.',
+      opts:[
+        {t:'Tanım: R−{−3},  Görüntü: R−{−2}',ok:1,x:'✅ r=+3→asimptot x=−3→tanım R−{−3}. k=−2→asimptot y=−2→görüntü R−{−2}.'},
+        {t:'Tanım: R−{3},  Görüntü: R−{2}',ok:0,x:'❌ r=+3→asimptot x=−r=−3 (ters!). k=−2→y=−2 (eksi!).'},
+        {t:'Tanım: R−{−2},  Görüntü: R−{−3}',ok:0,x:'❌ Karıştırma. Tanım x\'ten: R−{−3}. Görüntü y\'den: R−{−2}.'},
+      ]},
+     {q:'g(x) = −1/(x−4) + 7 için tanım ve görüntü kümesi?',
+      hint:'r=−4→tanım. k=+7→görüntü.',
+      opts:[
+        {t:'Tanım: R−{4},  Görüntü: R−{7}',ok:1,x:'✅ r=−4→asimptot x=4→tanım R−{4}. k=7→asimptot y=7→görüntü R−{7}.'},
+        {t:'Tanım: R−{−4},  Görüntü: R−{7}',ok:0,x:'❌ r=−4→asimptot x=−r=+4. Tanım R−{4}.'},
+        {t:'Tanım: R−{4},  Görüntü: R',ok:0,x:'❌ Görüntü de R değil. k=7→y=7 hiç alınmaz→R−{7}.'},
+      ]},
+     {q:'Görüntü kümesi R olan rasyonel fonksiyon var mıdır?',
+      hint:'Yatay asimptot hep var mı?',
+      opts:[
+        {t:'Hayır — yatay asimptot her zaman bir y değerini dışlar',ok:1,x:'✅ g(x)=a/(x+r)+k için y=k asimptot → görüntü daima R−{k}, asla tüm R değil.'},
+        {t:'Evet — a çok büyük seçilirse',ok:0,x:'❌ a ne kadar büyük olursa olsun yatay asimptot y=k → görüntü R−{k}.'},
+        {t:'Evet — k=0 seçilirse',ok:0,x:'❌ k=0 olsa bile y=0 görüntüde yok → görüntü R−{0}, tüm R değil.'},
+      ]},
+     {q:'g(x) = 3/(x+1) − 5 fonksiyonu x=−1\'de ne olur?',
+      hint:'x=−1 nerede?',
+      opts:[
+        {t:'Tanımsız — dikey asimptot',ok:1,x:'✅ r=+1→x=−r=−1 tanımsız. Dikey asimptot x=−1\'de payda=0.'},
+        {t:'g(−1) = −5',ok:0,x:'❌ x=−1→payda=0, tanımsız! Tanım kümesi R−{−1}.'},
+        {t:'g(−1) = 0',ok:0,x:'❌ x=−1 tanımsız. Dikey asimptot bu noktada.'},
+      ]},
+   ]},
+
+  // ── 5/7: artan-azalan ────────────────────────────────────────────────────
+  {tp:'l', tag:'5/7 — artan & azalan', ttl:'Artan mı, azalan mı?',
+   info:'g(x) = a/(x+r) + k için:\n\na > 0 → her iki kolda da AZALAN\n(−∞,−r) da azalan VE (−r,+∞) da azalan\n\na < 0 → her iki kolda da ARTAN\n(−∞,−r) da artan VE (−r,+∞) da artan\n\n⚠ "Her iki kol" birbirinden BAĞIMSIZ!',
+   pm:'a', ip:{a:1,r:0,k:0}, st:[-2,-1,1,2], hl:'',
+   obs:function(a,r,k){
+     var rv=Math.round(r),tx=-rv;
+     if(a>0)return{t:'a>0 → (−∞,'+tx+') ve ('+tx+',+∞) üzerinde AZALAN',c:'r'};
+     return{t:'a<0 → (−∞,'+tx+') ve ('+tx+',+∞) üzerinde ARTAN',c:'g'};
+   },
+   qs:[
+     {q:'g(x) = 2/(x+1) fonksiyonu için artan-azalan durumu nedir?',
+      hint:'a=2>0 → azalan mı artan mı?',
+      opts:[
+        {t:'Her iki bölgede azalan (a=2>0)',ok:1,x:'✅ a>0 → (−∞,−1) ve (−1,+∞) üzerinde azalan.'},
+        {t:'Her iki bölgede artan',ok:0,x:'❌ a>0 → azalan. Artan için a<0 gerekir.'},
+        {t:'Sol kolda azalan, sağ kolda artan',ok:0,x:'❌ İki kol bağımsız ama ikisi de azalan (a>0).'},
+      ]},
+     {q:'g(x) = −4/(x−2) için artan-azalan durumu?',
+      hint:'a=−4<0 → artan mı azalan mı?',
+      opts:[
+        {t:'Her iki bölgede artan (a=−4<0)',ok:1,x:'✅ a<0 → (−∞,2) ve (2,+∞) üzerinde artan.'},
+        {t:'Her iki bölgede azalan',ok:0,x:'❌ a<0 → artan. Azalan için a>0 gerekir.'},
+        {t:'x<2\'de azalan, x>2\'de artan',ok:0,x:'❌ İki kol da artan (a<0). Asimptot kolları birleştirmez.'},
+      ]},
+     {q:'a>0 olan g(x)=a/(x+r)+k, x=−r−1\'den x=−r+1\'e artar mı?',
+      hint:'Bu aralık asimptotu (x=−r) içeriyor! Fonksiyon asimptotta tanımsız.',
+      opts:[
+        {t:'Hayır — asimptot aralığı keser, karşılaştırma yapılamaz',ok:1,x:'✅ x=−r noktasında tanımsız. İki kol ayrı, aralarında geçiş yok.'},
+        {t:'Evet — birleşik azalan olduğu için toplam artar',ok:0,x:'❌ Asimptotta tanımsız — iki kolu birleştirip karşılaştıramazsın.'},
+        {t:'Evet — a>0 her yerde azalan demek',ok:0,x:'❌ a>0 her kolda azalan ama iki kol arası karşılaştırma yapılamaz.'},
+      ]},
+     {q:'g(x) = 1/x fonksiyonunda x=1\'den x=2\'ye geçince g değişimi nasıldır?',
+      hint:'g(1)=1, g(2)=0.5. Büyük mü küçük mü?',
+      opts:[
+        {t:'Azalır: g(1)=1 > g(2)=0.5',ok:1,x:'✅ x büyüdü (1→2), g küçüldü (1→0.5). a=1>0 → azalan, tutarlı.'},
+        {t:'Artar: g(2) > g(1)',ok:0,x:'❌ g(2)=0.5 < g(1)=1. Azaldı.'},
+        {t:'Değişmez',ok:0,x:'❌ g(1)=1, g(2)=0.5 — açıkça değişti.'},
+      ]},
+   ]},
+
+  // ── 6/7: bire birlik, örtenlik, sıfır ────────────────────────────────────
+  {tp:'l', tag:'6/7 — bire bir, örten, sıfır', ttl:'Diğer nitel özellikler',
+   info:'g(x) = a/(x+r) + k için:\n\nBİRE BİR: EVET ✓\n(Her kolda tamamen monoton → farklı x farklı y)\n\nÖRTEN: HAYIR ✗\n(Görüntü R−{k} → tüm R değil)\n\nSIFIR: a/(x+r) + k = 0\n→ x = −a/k − r  (k≠0 ise)',
+   pm:'k', ip:{a:1,r:0,k:1}, st:[-3,-2,-1,1,2,3], hl:'sifir',
+   obs:function(a,r,k){
+     var kv=Math.round(k),rv=Math.round(r),av=Math.round(a);
+     if(kv===0)return{t:'k=0 → sıfır yok! (y=0 asimptot)',c:'r'};
+     var sz=(-av/kv)-rv;
+     return{t:'Sıfır: x='+sz.toFixed(1)+'  |  Bire bir: ✓  |  Örten: ✗',c:'g'};
+   },
+   qs:[
+     {q:'g(x) = 1/x − 2 fonksiyonunun sıfırı nedir?',
+      hint:'1/x − 2 = 0 → 1/x = 2 → x = ?',
+      opts:[
+        {t:'x = 1/2',ok:1,x:'✅ 1/x=2 → x=1/2. g(1/2)=2−2=0 ✓'},
+        {t:'x = 2',ok:0,x:'❌ g(2)=1/2−2=−3/2≠0. Doğrusu: 1/x=2→x=1/2.'},
+        {t:'Sıfır yok',ok:0,x:'❌ k=−2≠0 → sıfır var. x=1/2.'},
+      ]},
+     {q:'g(x) = 3/(x+1) fonksiyonu örten midir?',
+      hint:'Görüntü kümesi tüm R mi?',
+      opts:[
+        {t:'Hayır — y=0 hiç alınamaz (görüntü R−{0})',ok:1,x:'✅ k=0 → yatay asimptot y=0 → görüntü R−{0} → örten değil.'},
+        {t:'Evet — bire bir olduğu için',ok:0,x:'❌ Bire bir olmak örtenliği garanti etmez. Görüntü R−{0} → örten değil.'},
+        {t:'Evet — her gerçek sayı alınabilir',ok:0,x:'❌ y=0 hiç alınamaz. Görüntü R−{0}.'},
+      ]},
+     {q:'g(x) = 2/(x−3) + 1 bire bir midir?',
+      hint:'Rasyonel fonksiyonlar bire bir mi?',
+      opts:[
+        {t:'Evet — her kolda tamamen monoton',ok:1,x:'✅ a>0 → her kolda azalan → bire bir. (Monoton fonksiyonlar bire birdir.)'},
+        {t:'Hayır — hiperbolün iki kolu var',ok:0,x:'❌ İki kol olması bire birliği bozmaz. Her kolda ayrı ayrı monoton → bire bir.'},
+        {t:'Hayır — görüntü R değil',ok:0,x:'❌ Görüntünün R olmaması bire birliği etkilemez. Bire bir ✓'},
+      ]},
+     {q:'g(x) = a/(x+r) + k fonksiyonunun sıfırı ne zaman yoktur?',
+      hint:'k=0 olursa y=0 asimptot olur.',
+      opts:[
+        {t:'k = 0 olduğunda (y=0 asimptot)',ok:1,x:'✅ k=0 → yatay asimptot y=0 → g(x) hiçbir zaman 0 almaz → sıfır yok.'},
+        {t:'a = 0 olduğunda',ok:0,x:'❌ a=0 olursa g(x)=k sabit fonksiyon olur (rasyonel sayılmaz). Sıfır için k=0 önemli.'},
+        {t:'Her zaman sıfırı vardır',ok:0,x:'❌ k=0 iken sıfır yok.'},
+      ]},
+   ]},
+
+  // ── 7/7: tam analiz ──────────────────────────────────────────────────────
+  {tp:'l', tag:'7/7 — tam analiz', ttl:'Hepsini bir arada!',
+   info:'g(x) = a/(x+r) + k ÖZET:\n\nTanım: R−{−r}  (dikey asimptot x=−r)\nGörüntü: R−{k}  (yatay asimptot y=k)\nBire bir: EVET ✓\nÖrten: HAYIR ✗\na>0 → azalan, a<0 → artan\nSıfır: x=−a/k−r (k≠0 ise)',
+   pm:'r', ip:{a:1,r:0,k:1}, st:[-3,-2,-1,0,1,2,3], hl:'',
+   obs:function(a,r,k){
+     var tx=-Math.round(r),kv=Math.round(k);
+     return{t:'Tanım:R−{'+tx+'}  Görüntü:R−{'+kv+'}  '+(a>0?'Azalan':'Artan'),c:a>0?'r':'g'};
+   },
+   qs:[
+     {q:'g(x) = −2/(x+4) + 3 için hangisi yanlıştır?',
+      hint:'Her özelliği kontrol et.',
+      opts:[
+        {t:'(−∞,−4) ve (−4,+∞) üzerinde azalandır',ok:1,x:'✅ (Yanlış olan bu!) a=−2<0 → ARTAN, azalan değil!'},
+        {t:'Tanım kümesi R−{−4}',ok:0,x:'❌ Bu doğru. r=+4→asimptot x=−4→tanım R−{−4}.'},
+        {t:'Görüntü kümesi R−{3}',ok:0,x:'❌ Bu doğru. k=3→asimptot y=3→görüntü R−{3}.'},
+      ]},
+     {q:'g(x) = 1/(x−2) + 5 fonksiyonunun sıfırı nedir?',
+      hint:'1/(x−2) + 5 = 0 → 1/(x−2) = −5 → x−2 = ?',
+      opts:[
+        {t:'x = 9/5',ok:1,x:'✅ 1/(x−2)=−5 → x−2=−1/5 → x=2−1/5=9/5. g(9/5)=0 ✓'},
+        {t:'x = 2',ok:0,x:'❌ x=2 tanımsız (dikey asimptot). Sıfır x=9/5.'},
+        {t:'x = −5',ok:0,x:'❌ g(−5)=1/(−7)+5≠0. Sıfır x=9/5.'},
+      ]},
+     {q:'g(x) = 3/(x+1) − 3 fonksiyonunun sıfırı nedir?',
+      hint:'3/(x+1) = 3 → x+1 = ? → x = ?',
+      opts:[
+        {t:'x = 0',ok:1,x:'✅ 3/(x+1)=3 → x+1=1 → x=0. g(0)=3/1−3=0 ✓'},
+        {t:'x = 1',ok:0,x:'❌ g(1)=3/2−3=−3/2≠0. Doğrusu: x+1=1→x=0.'},
+        {t:'x = −1',ok:0,x:'❌ x=−1 tanımsız! Sıfır x=0.'},
+      ]},
+     {q:'Hangi özellik rasyonel referans f(x)=1/x için YANLIŞTIR?',
+      hint:'Tanım, görüntü, bire bir, örten, artan/azalan.',
+      opts:[
+        {t:'Örtendir — tüm gerçek sayıları görüntü alır',ok:1,x:'✅ (Yanlış olan bu!) Görüntü R−{0}, tüm R değil → örten DEĞİL.'},
+        {t:'Bire birdir',ok:0,x:'❌ Bu doğru. Tamamen azalan → bire bir.'},
+        {t:'Tanım kümesi R−{0}',ok:0,x:'❌ Bu doğru. x=0\'da tanımsız.'},
+      ]},
+   ]},
+];
+
+// ── DURUM DEĞİŞKENLERİ ────────────────────────────────────────────────────────
+let li=0,page=0,pi=0,qi=0;
+// Tam öğrenme: hangi sorular yanlış yapıldı → tekrar kuyruğu
+let retryQueue=[];   // yanlış yapılan qi indeksleri
+let wrongCount=0;    // bu soru için kaç kez yanlış yapıldı
+let sessionCorrect=0,sessionTotal=0;
+
+function gL(){return LS[li];}
+
+function totalPages(){
+  let n=0;
+  LS.forEach(l=>{
+    if(l.tp==='intro')n+=l.qs.length*2;
+    else if(l.tp==='l')n+=2;
+    else n+=l.prs.length*4;
+  });
+  return n;
+}
+const TOTAL=totalPages();
+
+function curPage(){
+  let n=0;
+  for(let i=0;i<li;i++){const l=LS[i];if(l.tp==='intro')n+=l.qs.length*2;else if(l.tp==='l')n+=2;else n+=l.prs.length*4;}
+  const l=gL();
+  if(l.tp==='intro')n+=qi*2+(page+1);
+  else if(l.tp==='l')n+=page+1;
+  else n+=((l._pi||0)*4)+(l._st||0)+1;
+  return n;
+}
+
+function setP(){
+  const p=curPage();
+  document.getElementById('pf').style.width=Math.round((p-1)/TOTAL*100)+'%';
+  document.getElementById('stepinfo').textContent=p+' / '+TOTAL;
+}
+
+// ── ANA RENDER ────────────────────────────────────────────────────────────────
+function render(){
+  setP();
+  const l=gL();
+  if(l.tp==='intro'){renderIntro(l);}
+  else if(l.tp==='l'){if(page===0)renderDef(l);else renderQ(l);}
+  else renderSB(l);
+}
+
+// ── GİRİŞ EKRANI ──────────────────────────────────────────────────────────────
+function renderIntro(l){
+  gHL='';gShowZ=false;gZeros=[];PA={a:1,r:0,k:0};drawSVG();
+  // Intro'da grafiği gizle, daha fazla alan olsun
+  const gw=document.querySelector('.graph-wrap');
+  const sb=document.getElementById('starsbar');
+  if(gw)gw.style.display='none';
+  if(sb)sb.style.display='none';
+  if(page===0){
+    // Tanıtım ekranı
+    document.getElementById('pbody').innerHTML=`
+      <div style="text-align:center;padding:10px 0 4px">
+        <div style="font-size:48px;line-height:1">📐</div>
+        <div style="font-size:20px;font-weight:800;color:#111;margin-top:6px">Karesel Fonksiyon</div>
+        <div style="font-size:13px;color:#666;margin-top:4px;line-height:1.5">7 konu · Grafik etkileşimi · Tam öğrenme</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div class="intro-step" style="padding:9px 12px">
+          <div class="intro-num">1</div>
+          <div class="intro-text"><b>Anla:</b> Grafik canlı değişiyor — parametreleri kendin ayarla</div>
+        </div>
+        <div class="intro-step" style="padding:9px 12px">
+          <div class="intro-num">2</div>
+          <div class="intro-text"><b>Çöz:</b> Yanlış yaparsan ipucu gelir, soru tekrar karşına çıkar</div>
+        </div>
+        <div class="intro-step" style="padding:9px 12px">
+          <div class="intro-num">3</div>
+          <div class="intro-text"><b>Kazan:</b> Her doğru ⭐ — hepsini topla!</div>
+        </div>
+      </div>
+      <div class="intro-warn" style="padding:9px 12px;font-size:13px">⚠️ Yanlış cevap yok sayılmaz — doğru yapana kadar tekrar gelir!</div>
+      <button class="nbtn" onclick="goIntroQ()" style="width:100%;font-size:17px;padding:14px">🚀 Başla</button>`;
+    setupStars(LS.filter(l=>l.tp!=='intro').reduce((s,l)=>s+(l.tp==='l'?l.qs.length:l.prs.length*2),0));
+  }
+}
+window.goIntroQ=function(){page=1;qi=0;retryQueue=[];wrongCount=0;renderIntroQ();};
+
+function renderIntroQ(){
+  const gw=document.querySelector('.graph-wrap');
+  const sb=document.getElementById('starsbar');
+  if(gw)gw.style.display='';
+  if(sb)sb.style.display='';
+  const l=gL(),q=l.qs[qi];
+  setP();
+  const isRetry=wrongCount>0;
+  document.getElementById('pbody').innerHTML=`
+    <div>
+      <div class="tag" style="margin-bottom:4px">Fonksiyon nedir? — Soru ${qi+1}/${l.qs.length}${isRetry?'<span class="retry-badge">Tekrar</span>':''}</div>
+      <div class="qt" style="margin-bottom:${isRetry?'8px':'0'}">${q.q}</div>
+
+    </div>
+    <div class="opts" id="opts">
+      ${(q._shuf||(q._shuf=shuffle(q.opts.map((_,i)=>i)))).map(si=>`<button class="obtn" onclick="ansIntro(${si})">${q.opts[si].t}</button>`).join('')}
+    </div>
+    <div class="fb" id="fb"></div>
+    <div style="height:4px"></div>`;
+  drawSVG();
+}
+
+window.ansIntro=function(i){
+  const l=gL(),q=l.qs[qi],o=q.opts[i];
+  Array.from(document.getElementById('opts').querySelectorAll('.obtn')).forEach(function(b,j){
+    b.disabled=true;
+    var origIdx=q._shuf?q._shuf[j]:j;
+    if(origIdx===i)b.classList.add(o.ok?'ok':'no');
+    if(!o.ok&&q.opts[origIdx].ok)b.classList.add('ok');
+  });
+  const fb=document.getElementById('fb');fb.className='fb show '+(o.ok?'fbok':'fberr');fb.textContent=o.ok?o.x:o.x+(wrongCount>=1?'\n\n💡 '+q.hint:'');
+  sessionTotal++;
+  if(o.ok){
+    sndCorrect();sessionCorrect++;wrongCount=0;addStar();
+    setTimeout(()=>{
+      if(retryQueue.length){qi=retryQueue.shift();wrongCount=1;renderIntroQ();}
+      else if(qi<l.qs.length-1){qi++;renderIntroQ();}
+      else{li++;page=0;qi=0;retryQueue=[];wrongCount=0;render();}
+    },1200);
+  } else {
+    sndWrong();wrongCount++;
+    if(!retryQueue.includes(qi))retryQueue.push(qi);
+    setTimeout(()=>{
+      if(qi<l.qs.length-1){qi++;wrongCount=0;renderIntroQ();}
+      else{qi=retryQueue.shift();wrongCount=1;renderIntroQ();}
+    },2000);
+  }
+};
+
+// ── DERS EKRANI (anlatım) ─────────────────────────────────────────────────────
+function renderDef(l){
+  const gw=document.querySelector('.graph-wrap');
+  const sb=document.getElementById('starsbar');
+  if(gw)gw.style.display='';
+  if(sb)sb.style.display='';
+  PA={...l.ip};pi=l.st.findIndex(v=>v===PA[l.pm]);if(pi<0)pi=Math.floor(l.st.length/2);
+  gHL=l.hl;gShowZ=false;gZeros=[];
+  qi=0;retryQueue=[];wrongCount=0;
+  const ob=l.obs(PA.a,PA.r,PA.k);
+  const infoContent=l.infoHTML?l.infoHTML:`<div class="info">${l.info}</div>`;
+  document.getElementById('pbody').innerHTML=`
+    <div>
+      <div class="tag" style="margin-bottom:4px">${l.tag}</div>
+      <div class="ttl" style="margin-bottom:4px">${l.ttl}</div>
+      ${infoContent}
+    </div>
+    <div class="ctrls">
+      <span class="cname">${l.pm}=</span>
+      <button class="ibtn" id="bm">−</button>
+      <span class="vbig" id="vd">${PA[l.pm]}</span>
+      <button class="ibtn" id="bp">+</button>
+      <span class="htxt">← değiştir, izle</span>
+    </div>
+    <div class="obs ${ob.c}" id="obs">${ob.t}</div>
+    <div class="nav push">
+      <span class="ntxt">📝 ${l.qs.length} soru</span>
+      <button class="nbtn" onclick="goQ()">Soruya Git →</button>
+    </div>`;
+  document.getElementById('bm').onclick=()=>{sndTap();if(pi>0){pi--;const v=l.st[pi];const to={...PA};to[l.pm]=v;document.getElementById('vd').textContent=v;animTo(to,()=>upOb(l));}};
+  document.getElementById('bp').onclick=()=>{sndTap();if(pi<l.st.length-1){pi++;const v=l.st[pi];const to={...PA};to[l.pm]=v;document.getElementById('vd').textContent=v;animTo(to,()=>upOb(l));}};
+  drawSVG();
+}
+function upOb(l){const el=document.getElementById('obs');if(!el)return;const ob=l.obs(PA.a,PA.r,PA.k);el.textContent=ob.t;el.className='obs '+(ob.c||'');}
+window.goQ=function(){page=1;setP();renderQ(gL());};
+
+// ── SORU EKRANI (tam öğrenme) ──────────────────────────────────────────────────
+function renderQ(l){
+  const q=l.qs[qi];
+  const isRetry=wrongCount>0;
+  // nokta göstergesi: yeşil=tamamlandı, mavi=şimdiki, gri=bekliyor
+  const completedQs=new Set(l._doneQs||[]);
+  const dots=l.qs.map((_,i)=>{
+    let cls='ex-dot';
+    if(completedQs.has(i))cls+=' done';
+    else if(i===qi)cls+=' active';
+    return `<span class="${cls}"></span>`;
+  }).join('');
+
+  document.getElementById('pbody').innerHTML=`
+    <div>
+      <div class="tag" style="margin-bottom:4px">${l.tag} — Soru ${qi+1}/${l.qs.length}${isRetry?'<span class="retry-badge">Tekrar '+(wrongCount)+'</span>':''}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><div class="ex-nav">${dots}</div></div>
+      <div class="qt">${q.q}</div>
+
+    </div>
+    <div class="opts" id="opts">
+      ${(q._shuf||(q._shuf=shuffle(q.opts.map((_,i)=>i)))).map(si=>`<button class="obtn" onclick="ansL(${si})">${q.opts[si].t}</button>`).join('')}
+    </div>
+    <div class="fb" id="fb"></div>
+    <div class="push" style="display:flex;justify-content:flex-start">
+      <button class="nbtn sec" onclick="goBack()" style="font-size:12px;padding:7px 12px;min-height:34px">← Anlatıma Dön</button>
+    </div>`;
+  drawSVG();
+}
+
+window.ansL=function(i){
+  const l=gL(),q=l.qs[qi],o=q.opts[i];
+  // _shuf: shuffle sonrası ekran sırası → orijinal indeks dizisi
+  // DOM sırasındaki buton j, aslında q.opts[q._shuf[j]]'a karşılık gelir
+  document.getElementById('opts').querySelectorAll('.obtn').forEach((b,j)=>{
+    b.disabled=true;
+    const origIdx=q._shuf?q._shuf[j]:j; // bu butonun orijinal indeksi
+    if(origIdx===i)b.classList.add(o.ok?'ok':'no'); // tıklanan buton
+    if(!o.ok&&q.opts[origIdx].ok)b.classList.add('ok'); // doğru şık
+  });
+  const fb=document.getElementById('fb');fb.className='fb show '+(o.ok?'fbok':'fberr');fb.textContent=o.ok?o.x:o.x+(wrongCount>=1?'\n\n💡 '+q.hint:'');
+  sessionTotal++;
+  if(o.ok){
+    sndCorrect();sessionCorrect++;wrongCount=0;addStar();
+    // Soruyu tamamlandı olarak işaretle
+    if(!l._doneQs)l._doneQs=[];
+    if(!l._doneQs.includes(qi))l._doneQs.push(qi);
+    setTimeout(()=>{
+      // Retry kuyruğundan varsa o gelsin
+      if(retryQueue.length){
+        qi=retryQueue.shift();wrongCount=1;renderQ(l);
+      } else {
+        // Tüm sorular bitti mi?
+        const allDone=l.qs.every((_,i)=>(l._doneQs||[]).includes(i));
+        if(allDone){
+          sndComplete();
+          showLessonComplete(l);
+        } else {
+          // Sıradaki tamamlanmamış soruya geç
+          const next=l.qs.findIndex((_,i)=>!(l._doneQs||[]).includes(i));
+          if(next>=0){qi=next;renderQ(l);}
+          else showLessonComplete(l);
+        }
+      }
+    },1200);
+  } else {
+    sndWrong();wrongCount++;
+    if(!retryQueue.includes(qi))retryQueue.push(qi);
+    setTimeout(()=>{
+      // Diğer sorulara geç, sonra geri gelecek
+      const nextUndone=l.qs.findIndex((_,i)=>i!==qi&&!(l._doneQs||[]).includes(i));
+      if(nextUndone>=0&&retryQueue.length<l.qs.length){
+        qi=nextUndone;wrongCount=0;renderQ(l);
+      } else {
+        // Tüm sorular ya tamamlandı ya retry'da → retry'dan al
+        if(retryQueue.length){qi=retryQueue.shift();wrongCount=1;renderQ(l);}
+      }
+    },2000);
+  }
+};
+
+function showLessonComplete(l){
+  document.getElementById('pbody').innerHTML=`
+    <div style="text-align:center;padding:16px 0">
+      <div style="font-size:44px">🎉</div>
+      <div style="font-size:18px;font-weight:800;color:#1a4a2f;margin-top:6px">${(l.tag.split('—')[1]||'Bölüm').trim()} Tamamlandı!</div>
+      <div style="font-size:13px;color:#2a7a4f;margin-top:4px">Tüm ${l.qs.length} soruyu doğru yaptın ✓</div>
+    </div>
+    <div class="nav push">
+      <button class="nbtn sec" onclick="goBack()">← Tekrar İncele</button>
+      <button class="nbtn grn" onclick="nextL()">${li===LS.length-1?'🏆 Bitir':'Sonraki Konu →'}</button>
+    </div>`;
+}
+
+window.goBack=function(){page=0;setP();renderDef(gL());};
+
+function nextL(){
+  if(li<LS.length-1){
+    li++;page=0;qi=0;retryQueue=[];wrongCount=0;
+    const l=gL();if(l._doneQs)l._doneQs=[];
+    render();
+  } else {
+    showFinish();
+  }
+}
+window.nextL=nextL;
+
+// ── BİTİŞ EKRANI ──────────────────────────────────────────────────────────────
+function showFinish(){
+  sndComplete();
+  const gw=document.querySelector('.graph-wrap');
+  if(gw)gw.style.display='none';
+  document.getElementById('pf').style.width='100%';
+  document.getElementById('stepinfo').textContent='🏆';
+  const pct=sessionTotal>0?Math.round(sessionCorrect/sessionTotal*100):100;
+  document.getElementById('pbody').innerHTML=`
+    <div style="text-align:center;padding:8px 0">
+      <div style="font-size:44px">🏆</div>
+      <div style="font-size:19px;font-weight:800;color:#111;margin-top:4px">Tebrikler!</div>
+    </div>
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sum-val">${earnedStars}⭐</div><div class="sum-lbl">Yıldız</div></div>
+      <div class="sum-card"><div class="sum-val">${pct}%</div><div class="sum-lbl">Başarı</div></div>
+      <div class="sum-card"><div class="sum-val">${sessionCorrect}</div><div class="sum-lbl">Doğru</div></div>
+      <div class="sum-card"><div class="sum-val">${sessionTotal}</div><div class="sum-lbl">Deneme</div></div>
+    </div>
+    <div class="logbox">
+      <div class="logt">ÖĞRENDIKLERIN</div>
+      <div class="logl">a&gt;0 → yukarı ↑ · a&lt;0 → aşağı ↓</div>
+      <div class="logl">tepe x=−r (ters!) · tepe y=k</div>
+      <div class="logl">Görüntü: a&gt;0→[k,+∞) · a&lt;0→(−∞,k]</div>
+      <div class="logl">Bire bir ✗ · Örten ✗</div>
+      <div class="logl">Sıfır: x=−r±√(−k/a)</div>
+    </div>
+    <button class="nbtn push" onclick="restart()" style="width:100%">🔄 Baştan Başla</button>`;
+}
+
+window.restart=function(){
+  li=0;page=0;qi=0;retryQueue=[];wrongCount=0;sessionCorrect=0;sessionTotal=0;
+  LS.forEach(l=>{if(l._doneQs)l._doneQs=[];if(l._pi)l._pi=0;if(l._st)l._st=0;});
+  setupStars(LS.filter(l=>l.tp!=='intro').reduce((s,l)=>s+(l.tp==='l'?l.qs.length:l.prs.length*2),0));
+  render();
+};
+
+// ── SIFIR BULMA ───────────────────────────────────────────────────────────────
+function renderSB(l){
+  const gw=document.querySelector('.graph-wrap');
+  const sb=document.getElementById('starsbar');
+  if(gw)gw.style.display='';
+  if(sb)sb.style.display='';
+  gHL='sifir';gShowZ=false;gZeros=[];
+  l._pi=l._pi||0;l._st=0;
+  const pr=l.prs[l._pi];PA={a:pr.a,r:pr.r,k:pr.k};drawSVG();
+  renderST(l,pr,0);
+}
+
+function renderST(l,pr,st){
+  l._st=st;setP();
+  const pb=document.getElementById('pbody');
+  const tx=Math.round(-pr.r),rS=pr.r===0?'':(pr.r>0?'+'+pr.r:''+pr.r),aS=pr.a===1?'':(pr.a===-1?'−':''+pr.a);
+  const pNum=(l._pi||0)+1,pTotal=l.prs.length;
+
+  if(st===0){
+    pb.innerHTML=`
+      <div>
+        <div class="tag" style="margin-bottom:4px">${l.tag} — Problem ${pNum}/${pTotal} — Adım 1/4</div>
+        <div class="ttl" style="margin-bottom:4px">Sabit sayıyı taşı</div>
+        <div class="eq-lbl">Denklem:</div>
+        <div class="eq-box">${aS}(x${rS})² ${pr.t1} = 0</div>
+        <div class="info" style="font-size:13px">Kırmızı <b>${pr.t1}</b> kutusunu sürükle, sağa bırak!</div>
+      </div>
+      <div class="scene">
+        <span class="ep">${aS}(x${rS})²</span><span class="tok red" id="tk1">${pr.t1}</span>
+        <span class="ep">=0</span><span class="ep" style="margin:0 4px">→</span>
+        <span class="ep">${aS}(x${rS})²=</span><span class="drop" id="dp1">bırak</span>
+      </div>
+      <div class="obs o" id="os">← Kırmızı kutuyu sürükle!</div>`;
+    makeDrag(document.getElementById('tk1'),(e,d)=>{sndDrop();d.textContent=pr.t1r;d.className='drop fil';e.style.display='none';document.getElementById('os').textContent='✅ Sağa geçti → '+aS+'(x'+rS+')²='+(-pr.k);document.getElementById('os').className='obs g';setTimeout(()=>renderST(l,pr,1),900);});
+    drawSVG();
+
+  } else if(st===1){
+    const disc=Math.abs(-pr.k/pr.a);
+    const discStr=(disc===Math.floor(disc)?disc:disc.toFixed(2));
+    pb.innerHTML=`
+      <div>
+        <div class="tag" style="margin-bottom:4px">${l.tag} — Problem ${pNum}/${pTotal} — Adım 2/4</div>
+        <div class="ttl" style="margin-bottom:4px">Karekök al</div>
+        <div class="eq-lbl">Şimdiki denklem:</div>
+        <div class="eq-box">(x${rS})² = ${discStr}</div>
+      </div>
+      <div class="scene">
+        <span class="ep">(x${rS})²=${discStr}</span>
+        <span class="ep" style="margin:0 5px">→</span>
+        <span class="ep" id="rs" style="opacity:.3">x${rS}=±${pr.sq}</span>
+      </div>
+      <button class="sqbtn" id="sqb">√ Her iki yanın karekökünü al</button>
+      <div class="pmrow" id="pmrow" style="display:none">
+        <button class="pmbtn" id="pm0">Sadece +${pr.sq}</button>
+        <button class="pmbtn" id="pm1">±${pr.sq} (iki çözüm)</button>
+      </div>
+      <div class="obs o" id="os">√ butonuna dokun!</div>`;
+    document.getElementById('sqb').addEventListener('click',function(){
+      if(this.classList.contains('done'))return;
+      sndTap();this.classList.add('done');this.textContent='✓ Karekök uygulandı';
+      document.getElementById('rs').style.opacity='1';document.getElementById('rs').style.color='#7b2d8b';
+      document.getElementById('os').textContent='√'+disc+'='+pr.sq+'. ± mi, sadece + mı?';
+      document.getElementById('pmrow').style.display='flex';
+    });
+    document.getElementById('pm1').addEventListener('click',function(){sndCorrect();this.classList.add('sel');document.getElementById('pm0').disabled=true;document.getElementById('os').textContent='✅ ±'+pr.sq+' → iki çözüm!';document.getElementById('os').className='obs g';setTimeout(()=>renderST(l,pr,2),800);});
+    document.getElementById('pm0').addEventListener('click',function(){sndWrong();this.classList.add('no');setTimeout(()=>this.classList.remove('no'),1200);document.getElementById('os').textContent='Dikkat! Karekök alınca ± çıkar — iki çözüm!';});
+    drawSVG();
+
+  } else if(st===2){
+    pb.innerHTML=`
+      <div>
+        <div class="tag" style="margin-bottom:4px">${l.tag} — Problem ${pNum}/${pTotal} — Adım 3/4</div>
+        <div class="ttl" style="margin-bottom:4px">x'i yalnız bırak</div>
+        <div class="eq-lbl">Şimdiki denklem:</div>
+        <div class="eq-box">x${rS} = ±${pr.sq}</div>
+        <div class="info" style="font-size:13px">Kırmızı <b>${pr.t3}</b> kutusunu sürükle, sağa bırak!</div>
+      </div>
+      <div class="scene">
+        <span class="ep">x</span><span class="tok red" id="tk3">${pr.t3}</span>
+        <span class="ep">=±${pr.sq}</span><span class="ep" style="margin:0 4px">→</span>
+        <span class="ep">x=±${pr.sq}</span><span class="drop" id="dp3">bırak</span>
+      </div>
+      <div class="obs o" id="os">← ${pr.t3} kutusunu sürükle!</div>`;
+    makeDrag(document.getElementById('tk3'),(e,d)=>{sndDrop();d.textContent=pr.t3r;d.className='drop fil';e.style.display='none';document.getElementById('os').textContent='✅ x=±'+pr.sq+' '+pr.t3r+' → x='+tx+'±'+pr.sq;document.getElementById('os').className='obs g';setTimeout(()=>renderST(l,pr,3),900);});
+    drawSVG();
+
+  } else if(st===3){
+    const z0=pr.z[0],z1=pr.z[1];
+    const nums=[z0,z1,z0+2,z1-2].map(Math.round).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);
+    pb.innerHTML=`
+      <div>
+        <div class="tag" style="margin-bottom:4px">${l.tag} — Problem ${pNum}/${pTotal} — Adım 4/4</div>
+        <div class="ttl" style="margin-bottom:4px">Sonuçları bul!</div>
+        <div class="eq-lbl">x = ${tx} ± ${pr.sq} = ?</div>
+      </div>
+      <div class="scene" style="flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center">
+          <span class="ep">x=${tx}+${pr.sq}=</span><span class="drop" id="dr0" style="min-width:50px">?</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center">
+          <span class="ep">x=${tx}−${pr.sq}=</span><span class="drop" id="dr1" style="min-width:50px">?</span>
+        </div>
+      </div>
+      <div class="numrow">${nums.map((n,i)=>`<span class="tok blue" id="nm${i}">${n}</span>`).join('')}</div>
+      <div class="obs o" id="os">Sayıları sürükleyip doğru kutulara bırak!</div>`;
+    let done=[false,false];
+    nums.forEach((n,i)=>{
+      makeDrag(document.getElementById('nm'+i),(e,d)=>{
+        const v=parseInt(e.textContent),ti=d.id==='dr0'?0:1;
+        if(v===pr.z[ti]&&!done[ti]){
+          sndDrop();d.textContent=v;d.className='drop fil';e.style.display='none';done[ti]=true;
+          if(done[0]&&done[1]){sndCorrect();addStar();gShowZ=true;gZeros=pr.z;drawSVG();document.getElementById('os').textContent='🎉 Sıfırlar: x='+pr.z[0]+' ve x='+pr.z[1]+'!';document.getElementById('os').className='obs g';setTimeout(()=>renderST(l,pr,4),1000);}
+        } else {
+          sndWrong();e.style.display='';e._op.appendChild(e);
+          document.getElementById('os').textContent='İpucu: '+tx+'+'+pr.sq+'='+pr.z[0]+', '+tx+'−'+pr.sq+'='+pr.z[1];
+          document.getElementById('os').className='obs o';
+        }
+      });
+    });
+    drawSVG();
+
+  } else {
+    const hasNext=(l._pi||0)<l.prs.length-1;
+    addStar();
+    pb.innerHTML=`
+      <div class="res">
+        <div class="resb">🎉 x=${pr.z[0]} ve x=${pr.z[1]}</div>
+        <div class="ress">Problem ${pNum}/${pTotal} tamamlandı!</div>
+      </div>
+      <div class="logbox">
+        <div class="logt">ÇÖZÜM ÖZETI</div>
+        <div class="logl">${aS}(x${rS})²${pr.k>=0?'+':''}${pr.k}=0</div>
+        <div class="logl">→ (x${rS})²=${(Math.abs(-pr.k/pr.a)===Math.floor(Math.abs(-pr.k/pr.a))?Math.abs(-pr.k/pr.a):Math.abs(-pr.k/pr.a).toFixed(2))} <span class="lc">${pr.a===1?'sabit taşındı':'sabit taşındı, a\'ya bölündü'}</span></div>
+        <div class="logl">→ x${rS}=±${pr.sq} <span class="lc">karekök alındı</span></div>
+        <div class="logl">→ x=${tx}±${pr.sq} <span class="lc">x yalnız bırakıldı</span></div>
+        <div class="logl">→ x=${pr.z[0]} veya x=${pr.z[1]} ✓</div>
+      </div>
+      <div class="nav push">
+        <span class="ntxt">${pNum}/${pTotal}</span>
+        <button class="nbtn ${hasNext?'':'grn'}" id="dbn">${hasNext?'Sonraki →':'✓ Tamamla'}</button>
+      </div>`;
+    gShowZ=true;gZeros=pr.z;drawSVG();
+    document.getElementById('dbn').addEventListener('click',()=>{
+      if(hasNext){l._pi=(l._pi||0)+1;const np=l.prs[l._pi];PA={a:np.a,r:np.r,k:np.k};gShowZ=false;gZeros=[];drawSVG();renderST(l,np,0);}
+      else nextL();
+    });
+  }
+}
+
+// ── BAŞLAT ────────────────────────────────────────────────────────────────────
+setupStars(LS.filter(l=>l.tp!=='intro').reduce((s,l)=>s+(l.tp==='l'?l.qs.length:l.prs.length*2),0));
+try{drawSVG();render();}catch(e){
+  document.body.innerHTML='<div style="padding:20px;font-family:sans-serif;color:red"><b>Hata:</b><br>'+e.message+'<br><br>'+e.stack+'</div>';
+}
+</script>
+</body>
+</html>
